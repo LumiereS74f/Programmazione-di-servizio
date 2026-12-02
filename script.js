@@ -775,9 +775,6 @@ function roomColorByName(name){
   return r ? r.color : '#888';
 }
 
-// Come mostrare i prezzi nel banner pubblico: 'short' (Int./Rid. abbreviati) oppure 'intero' (solo prezzo intero)
-const BANNER_PRICE_MODE = 'intero';
-
 function pricesForFilm(entry){
   // Recupera intero/ridotto da tutte le proiezioni di quel film+versione, e se coincidono mostra un solo valore
   const interi = new Set(), ridotti = new Set();
@@ -795,11 +792,11 @@ function pricesForFilm(entry){
   });
   // Stesso formato compatto di A4 e sfondo mobile: niente zero finale inutile ("9,50" -> "9,5")
   const interoStr = interi.size ? Array.from(interi).map(formatPriceShort).join('/') : '-';
-  const ridottoStr = ridotti.size ? Array.from(ridotti).map(formatPriceShort).join('/') : '';
-  // BANNER_PRICE_MODE: 'short' = "Int. 10,5 · Rid. 9,5" (intestazioni abbreviate)
-  //                    'intero' = solo il prezzo intero, es. "10,5"
-  if(BANNER_PRICE_MODE === 'intero') return interoStr;
-  return `Int. ${interoStr}${ridottoStr ? ` · Rid. ${ridottoStr}` : ''}`;
+  // Simbolo euro: usa icon-euro.png se presente nel repository, altrimenti ripiega sul carattere "€"
+  const euro = `<img src="icon-euro.png" class="zf-euro" alt="€" onerror="this.replaceWith(document.createTextNode('€'))">`;
+  const interoHTML = `${euro}${interoStr}`;
+  // Nel banner pubblico il ridotto non si mostra: solo il prezzo intero
+  return interoHTML;
 }
 
 function escHtml(str){
