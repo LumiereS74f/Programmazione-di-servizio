@@ -776,7 +776,7 @@ function roomColorByName(name){
 }
 
 // Come mostrare i prezzi nel banner pubblico: 'short' (Int./Rid. abbreviati) oppure 'intero' (solo prezzo intero)
-const BANNER_PRICE_MODE = 'short';
+const BANNER_PRICE_MODE = 'intero';
 
 function pricesForFilm(entry){
   // Recupera intero/ridotto da tutte le proiezioni di quel film+versione, e se coincidono mostra un solo valore
