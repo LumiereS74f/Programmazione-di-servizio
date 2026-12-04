@@ -637,10 +637,12 @@ function renderBannerSheet(){
         const sortedTimes = sortTimesChronologically(times).join(' - ');
         const dataInizio = (s.dataInizio||'').trim();
         const dataInizioTag = dataInizio ? ` <span class="prevendite-data">(${escHtml(dataInizio)})</span>` : '';
-        return `<div class="prevendite-mini-row">
-          ${badgeHTML}
-          <span class="prevendite-film">${escHtml(film)}${dataInizioTag}</span>
-          <span class="prevendite-times">${escHtml(sortedTimes)}</span>
+        // Stessa struttura delle righe di programmazione (titolo / orari / prezzo): stesso font e stessa grandezza
+        const priceCell = showPrezzo ? `<div class="zf-cell"><span class="zf-price">${pricesForFilm({film:s.film, versione:(s.versione||'').trim()}, [PREVENDITA_ROOM])}</span></div>` : '';
+        return `<div class="zone-row${showPrezzo ? ' with-price' : ''}">
+          <div class="zf-cell"><span class="zf-title">${badgeHTML}${escHtml(film)}${dataInizioTag}</span></div>
+          <div class="zf-cell"><span class="zf-times">${escHtml(sortedTimes)}</span></div>
+          ${priceCell}
         </div>`;
       }).join('');
     }).join('');
@@ -775,10 +777,10 @@ function roomColorByName(name){
   return r ? r.color : '#888';
 }
 
-function pricesForFilm(entry){
+function pricesForFilm(entry, rooms){
   // Recupera intero/ridotto da tutte le proiezioni di quel film+versione, e se coincidono mostra un solo valore
   const interi = new Set(), ridotti = new Set();
-  ROOMS.forEach(room=>{
+  (rooms || ROOMS).forEach(room=>{
     (data[room.id]||[]).forEach(s=>{
       if(!s.film) return;
       const key = (s.film.trim().toLowerCase())+'|'+((s.versione||'').trim().toLowerCase());
