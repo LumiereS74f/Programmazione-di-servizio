@@ -256,7 +256,7 @@
     grid-template-columns:1fr 1fr; /* titolo 50% / orari 50%, senza prezzo */
   }
   #sheet-banner .banner-zone .zone-row.with-price{
-    grid-template-columns:0.9fr 0.75fr 0.12fr; /* titolo / orari / prezzo, quando i prezzi sono attivi */
+    grid-template-columns:0.75fr 0.9fr 0.12fr; /* titolo / orari / prezzo, quando i prezzi sono attivi */
   }
   #sheet-banner .banner-zone .zone-row:last-child{border-bottom:none;}
   #sheet-banner .banner-zone .zf-cell{display:flex;align-items:center;justify-content:center;text-align:center;min-width:0;}
