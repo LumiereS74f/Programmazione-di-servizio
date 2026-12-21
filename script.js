@@ -416,6 +416,7 @@ function roomBandHTML(prefix, room, showPrices){
       <span class="${prefix}-film-title">${escHtml(s.film)}</span>
       ${validityHTML}
       ${versionBadges(s, prefix)}
+      ${count===1 ? `<span class="${prefix}-break"></span>` : ''}
       ${pills}
       ${intervalIconHTML(s, prefix)}
     </div>`;
