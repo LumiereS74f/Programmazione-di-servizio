@@ -448,9 +448,9 @@ function roomStackHTML(prefix, showPrices){
 
 // Adatta il testo di UNA singola casella (cresce o si rimpicciolisce per riempirla,
 // dato che ora ogni film ha già la sua casella su misura, niente più compromessi).
-// Sala con UN solo film (due righe: titolo / orari). Il titolo non scende mai sotto una
-// grandezza leggibile; gli orari riempiono lo spazio che resta, ma entro un minimo e un massimo.
-const SINGLE_FIT = { titleMin:1.0, titleMax:1.6, titleHardMin:0.9, timesMin:0.9, timesMax:1.4 };
+// Sala con UN solo film: si comporta come due "titoli" impilati, ognuno su una riga e ognuno
+// adattato per riempire la propria riga (in larghezza e in altezza), entro un minimo e un massimo.
+const SINGLE_FIT = { titleMin:1.0, titleMax:2.2, titleHardMin:0.9, timesMin:0.9, timesMax:2.0 };
 function fitSingleCell(cell){
   const l1 = cell.querySelector('[class$="-line1"]');
   const l2 = cell.querySelector('[class$="-line2"]');
@@ -461,22 +461,25 @@ function fitSingleCell(cell){
   const gap = parseFloat(cs.rowGap) || 4;
   const C = SINGLE_FIT;
   cell.style.setProperty('--fg', 1);
-  // misura la larghezza "naturale" di una riga a scala 1, su un'unica riga
+  // dimensioni "naturali" di ogni riga a scala 1, su un'unica riga
   const natural = el => {
     el.style.setProperty('--fz', 1); el.style.flexWrap = 'nowrap';
     const w = el.scrollWidth, h = el.offsetHeight;
     el.style.flexWrap = ''; return {w, h};
   };
   const n1 = natural(l1), n2 = natural(l2);
-  // titolo: il più grande che sta su una riga, tra minimo e massimo (se non ci sta, va a capo ma resta leggibile)
-  let s1 = Math.max(C.titleMin, Math.min(C.titleMax, (W / n1.w) * 0.98));
+  const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+  const wLim1 = (W / n1.w) * 0.98, wLim2 = (W / n2.w) * 0.98; // limite di larghezza (una riga)
+  const free = H - gap;                                        // altezza da dividere tra le due righe
+  // prima metà e metà; poi chi non usa tutto il suo spazio (limitato dalla larghezza) lo cede all'altra riga
+  let s1 = clamp(Math.min(wLim1, (free/2) / n1.h), C.titleMin, C.titleMax);
+  let s2 = clamp(Math.min(wLim2, (free - s1*n1.h) / n2.h), C.timesMin, C.timesMax);
+  s1 = clamp(Math.min(wLim1, (free - s2*n2.h) / n1.h), C.titleMin, C.titleMax);
+  s2 = clamp(Math.min(wLim2, (free - s1*n1.h) / n2.h), C.timesMin, C.timesMax);
   l1.style.setProperty('--fz', s1);
-  // orari: riempiono l'altezza e la larghezza rimaste
-  const room = Math.max(1, H - l1.offsetHeight - gap);
-  let s2 = Math.max(C.timesMin, Math.min(C.timesMax, (room / n2.h) * 0.96, (W / n2.w) * 0.98));
   l2.style.setProperty('--fz', s2);
-  // se ancora non ci stanno: prima gli orari al minimo, poi il titolo fino al limite assoluto
-  for(let i=0; i<10 && l1.offsetHeight + l2.offsetHeight + gap > H; i++){
+  // verifica reale (le righe possono andare a capo): se sfora, riduci prima gli orari, poi il titolo fino al limite assoluto
+  for(let i=0; i<12 && l1.offsetHeight + l2.offsetHeight + gap > H; i++){
     if(s2 > C.timesMin){ s2 = Math.max(C.timesMin, s2*0.93); l2.style.setProperty('--fz', s2); }
     else if(s1 > C.titleHardMin){ s1 = Math.max(C.titleHardMin, s1*0.95); l1.style.setProperty('--fz', s1); }
     else break;
