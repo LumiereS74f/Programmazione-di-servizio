@@ -170,7 +170,11 @@
     display:flex;align-items:center;justify-content:center;flex-wrap:wrap;text-align:center;
     padding:2px 6px;gap:calc(4px * var(--fg,1));
   }
-  #sheet-print .print-break, #sheet-mobile .mobile-break{flex:0 0 100%;height:0;} /* sala con un solo film: titolo sopra, orari sotto */
+  /* sala con un solo film: titolo sopra, orari sotto, ognuno con la propria scala (--fz sulla riga) */
+  #sheet-print .print-single, #sheet-mobile .mobile-single{flex-direction:column;flex-wrap:nowrap;}
+  #sheet-print .print-line, #sheet-mobile .mobile-line{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;max-width:100%;}
+  #sheet-print .print-line{gap:calc(4px * var(--fg,1));}
+  #sheet-mobile .mobile-line{gap:calc(3px * var(--fg,1));}
   #sheet-print .print-film-title{font-family:'Inter';font-weight:700;font-size:calc(16px * var(--fz,1));color:#141212;}
   #sheet-print .print-interval-icon{
     width:calc(46px * var(--fz,1));height:calc(30px * var(--fz,1));

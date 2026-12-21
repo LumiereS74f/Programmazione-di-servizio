@@ -412,13 +412,19 @@ function roomBandHTML(prefix, room, showPrices){
     const validity = (s.validita||'').trim();
     const validityHTML = validity ? `<span class="${prefix}-validity">${escHtml(validity)}</span>` : '';
     const pills = sortedTimes.map(t=>`<span class="${prefix}-pill" style="background:${room.color}">${escHtml(t)}</span>`).join('');
-    contentCells += `<div class="${prefix}-cell ${prefix}-content-cell" id="content-${cellId}" style="${cellStyle(variant.content[i])}">
-      <span class="${prefix}-film-title">${escHtml(s.film)}</span>
+    const titleBlock = `<span class="${prefix}-film-title">${escHtml(s.film)}</span>
       ${validityHTML}
-      ${versionBadges(s, prefix)}
-      ${count===1 ? `<span class="${prefix}-break"></span>` : ''}
-      ${pills}
-      ${intervalIconHTML(s, prefix)}
+      ${versionBadges(s, prefix)}`;
+    const timesBlock = `${pills}
+      ${intervalIconHTML(s, prefix)}`;
+    // Un solo film: due righe con scala indipendente, così il titolo resta leggibile
+    // e gli orari si adattano allo spazio che resta (vedi fitSingleCell).
+    const inner = count===1
+      ? `<div class="${prefix}-line ${prefix}-line1">${titleBlock}</div><div class="${prefix}-line ${prefix}-line2">${timesBlock}</div>`
+      : `${titleBlock}
+      ${timesBlock}`;
+    contentCells += `<div class="${prefix}-cell ${prefix}-content-cell${count===1 ? ` ${prefix}-single` : ''}" id="content-${cellId}" style="${cellStyle(variant.content[i])}">
+      ${inner}
     </div>`;
 
     if(showPrices){
@@ -442,9 +448,45 @@ function roomStackHTML(prefix, showPrices){
 
 // Adatta il testo di UNA singola casella (cresce o si rimpicciolisce per riempirla,
 // dato che ora ogni film ha già la sua casella su misura, niente più compromessi).
+// Sala con UN solo film (due righe: titolo / orari). Il titolo non scende mai sotto una
+// grandezza leggibile; gli orari riempiono lo spazio che resta, ma entro un minimo e un massimo.
+const SINGLE_FIT = { titleMin:1.0, titleMax:1.6, titleHardMin:0.9, timesMin:0.9, timesMax:1.4 };
+function fitSingleCell(cell){
+  const l1 = cell.querySelector('[class$="-line1"]');
+  const l2 = cell.querySelector('[class$="-line2"]');
+  if(!l1 || !l2) return;
+  const cs = getComputedStyle(cell);
+  const W = cell.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+  const H = cell.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
+  const gap = parseFloat(cs.rowGap) || 4;
+  const C = SINGLE_FIT;
+  cell.style.setProperty('--fg', 1);
+  // misura la larghezza "naturale" di una riga a scala 1, su un'unica riga
+  const natural = el => {
+    el.style.setProperty('--fz', 1); el.style.flexWrap = 'nowrap';
+    const w = el.scrollWidth, h = el.offsetHeight;
+    el.style.flexWrap = ''; return {w, h};
+  };
+  const n1 = natural(l1), n2 = natural(l2);
+  // titolo: il più grande che sta su una riga, tra minimo e massimo (se non ci sta, va a capo ma resta leggibile)
+  let s1 = Math.max(C.titleMin, Math.min(C.titleMax, (W / n1.w) * 0.98));
+  l1.style.setProperty('--fz', s1);
+  // orari: riempiono l'altezza e la larghezza rimaste
+  const room = Math.max(1, H - l1.offsetHeight - gap);
+  let s2 = Math.max(C.timesMin, Math.min(C.timesMax, (room / n2.h) * 0.96, (W / n2.w) * 0.98));
+  l2.style.setProperty('--fz', s2);
+  // se ancora non ci stanno: prima gli orari al minimo, poi il titolo fino al limite assoluto
+  for(let i=0; i<10 && l1.offsetHeight + l2.offsetHeight + gap > H; i++){
+    if(s2 > C.timesMin){ s2 = Math.max(C.timesMin, s2*0.93); l2.style.setProperty('--fz', s2); }
+    else if(s1 > C.titleHardMin){ s1 = Math.max(C.titleHardMin, s1*0.95); l1.style.setProperty('--fz', s1); }
+    else break;
+  }
+}
+
 function fitCell(id){
   const cell = document.getElementById(id);
   if(!cell || cell.clientHeight === 0) return;
+  if(cell.querySelector('[class$="-line1"]')){ fitSingleCell(cell); return; }
   cell.style.setProperty('--fz', 1);
   cell.style.setProperty('--fg', 1);
   let s = 1;
